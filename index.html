@@ -1183,24 +1183,14 @@ function runAI(){
   var framework=competencyFramework?'Company Competency Framework:\n'+competencyFramework.map(function(c){return c.name+' (target:'+c.target+')';}).join(', ')+'\n\n':'';
   var prompt=framework+'Employee current competencies: '+comps+'\nTarget position: '+target+'\nTimeline: '+timeline+'\n\nPlease analyze skill gaps and provide:\n1. Top 3 critical gaps\n2. Recommended learning path with timeline\n3. Success probability\nRespond in Thai language, concise format.';
 
-  fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
-  }).then(function(r){return r.json();}).then(function(d){
-    var text=d.content&&d.content[0]?d.content[0].text:'ไม่สามารถวิเคราะห์ได้';
-    el.innerHTML='<div class="ai-box"><div class="ai-lbl"><i class="ti ti-robot"></i> AI Analysis Result (claude-sonnet-4-6)</div><div class="ai-text" style="white-space:pre-wrap">'+text+'</div></div>';
-  }).catch(function(){
-    el.innerHTML='<div class="ai-box"><div class="ai-lbl"><i class="ti ti-robot"></i> AI Analysis (Offline Template)</div><div class="ai-text">'+
-      '<strong>ช่องว่างหลัก 3 อันดับ:</strong><br>'+
-      '1. Data Analytics (Gap: 3 ระดับ) — Critical path สู่ Lead Engineer<br>'+
-      '2. Leadership (Gap: 1 ระดับ) — ต้องพัฒนาก่อน promotion<br>'+
-      '3. Strategic Thinking — ควร assess เพิ่มเติม<br><br>'+
-      '<strong>Learning Path ('+timeline+'):</strong><br>'+
-      'เดือน 1-2: Python + SQL foundations → เดือน 3-4: Power BI + lead project → เดือน 5-6: Present insights<br><br>'+
-      '<strong>โอกาสสำเร็จ:</strong> สูง (85%) หากมี mentor support'+
-    '</div></div>';
-  });
+  // Demo mode: use Smart Template directly (no API required)
+  setTimeout(function() {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-wand"></i> <span>Generate แผนกิจกรรม</span>';
+    var acts = getFallbackPlan(goal, timeline);
+    renderAIResult(acts, goal.title);
+    showToast('✨ สร้างแผนกิจกรรมเรียบร้อยแล้ว', 'success');
+  }, 1200);
 }
 
 // ======= EXPORT =======
@@ -1405,64 +1395,22 @@ function runAIGenerate() {
   if (!goal) { showToast('กรุณาเพิ่มเป้าหมายก่อนใช้ AI Generate', 'error'); return; }
 
   var timeline = parseInt(document.getElementById('aig-timeline').value) || 6;
-  var context  = document.getElementById('aig-context').value;
-  var level    = document.getElementById('aig-level').value;
-
-  var ctxMap   = {factory:'โรงงานอุตสาหกรรม',office:'สำนักงาน',hybrid:'Hybrid (office+remote)',field:'Field / Remote'};
-  var lvlMap   = {junior:'ระดับ Staff/Junior',senior:'ระดับ Senior/Specialist',lead:'ระดับ Lead/Supervisor',manager:'ระดับ Manager'};
 
   var btn = document.getElementById('aigBtn');
   btn.disabled = true;
   btn.innerHTML = '<i class="ti ti-loader-2 spinning"></i> กำลัง Generate...';
   document.getElementById('aigResult').innerHTML = '';
 
-  var framework = competencyFramework ? 'Company Competency Framework: ' + competencyFramework.map(function(c){ return c.name + '(target:' + c.target + ')'; }).join(', ') + ' ' : '';
-
-  var promptParts = [
-    framework,
-    'สร้างแผนกิจกรรมพัฒนา 70-20-10 สำหรับ: ',
-    'เป้าหมาย: ' + goal.title + ' (ประเภท: ' + goal.type + ') ',
-    'KPI: ' + (goal.kpi || 'ไม่ระบุ') + ' ',
-    lvlMap[level] + ' ',
-    'บริบทงาน: ' + ctxMap[context] + ' ',
-    'ระยะเวลา: ' + timeline + ' เดือน ',
-    'ตอบเป็น JSON array เท่านั้น ห้ามมีข้อความอื่น รูปแบบ: ',
-    '[{"name":"ชื่อกิจกรรม","type":"70","due":"YYYY-MM-DD"},{"name":"...","type":"20","due":"YYYY-MM-DD"},{"name":"...","type":"10","due":"YYYY-MM-DD"}] ',
-    'สร้าง 70%: 3 กิจกรรม, 20%: 2 กิจกรรม, 10%: 2 กิจกรรม รวม 7 กิจกรรม ',
-    'due date เริ่มจากวันนี้ ' + new Date().toISOString().slice(0,10) + ' กระจายตาม ' + timeline + ' เดือน ',
-    'กิจกรรมต้องเฉพาะเจาะจงกับเป้าหมายและบริบทงาน ไม่ generic'
-  ];
-  var prompt = promptParts.join(' ');
-    fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1000,
-      messages: [{role: 'user', content: prompt}]
-    })
-  }).then(function(r){ return r.json(); }).then(function(d) {
+  // Demo: use Smart Template directly — no API call needed
+  setTimeout(function() {
     btn.disabled = false;
     btn.innerHTML = '<i class="ti ti-wand"></i> <span>Generate แผนกิจกรรม</span>';
-    var raw = (d.content && d.content[0]) ? d.content[0].text : '';
-    var clean = raw.replace(/```json|```/g, '').trim();
-    var acts;
-    try {
-      acts = JSON.parse(clean);
-      if (!Array.isArray(acts) || !acts.length) throw new Error('empty');
-    } catch(e) {
-      showToast('AI ตอบไม่ถูก format — ใช้ template แทน', 'warn');
-      acts = getFallbackPlan(goal, timeline);
-    }
-    renderAIResult(acts, goal.title);
-  }).catch(function() {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="ti ti-wand"></i> <span>Generate แผนกิจกรรม</span>';
-    showToast('ไม่สามารถเชื่อมต่อ API — ใช้ Offline Template แทน', 'warn');
     var acts = getFallbackPlan(goal, timeline);
     renderAIResult(acts, goal.title);
-  });
+    showToast('✨ สร้างแผนกิจกรรมเรียบร้อยแล้ว', 'success');
+  }, 1200);
 }
+
 
 // ======= CSS injection for spin =======
 var style=document.createElement('style');

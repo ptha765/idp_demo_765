@@ -1,0 +1,1548 @@
+<!--
+  Product: IDP-001 — Individual Development Plan Web App (DEMO VERSION)
+  Version: 1.0 Demo
+  © 2026 HR Digital Products by Pattamapanee Thassakhorn
+  License: Single Company License — ห้าม resale, rebrand, แจกจ่ายต่อ
+  Contact: pattamapanee.tha@gmail.com
+  DEMO: จำกัด 2 เป้าหมาย / 3 กิจกรรม / 1 Review · Auto popup 8 วินาที
+-->
+<!--_OLD_
+  Version: 1.0
+  © 2026 HR Digital Products by Pattamapanee Thassakhorn
+  License: Single Company License — ห้าม resale, rebrand, แจกจ่ายต่อ
+  Contact: pattamapanee.tha@gmail.com
+  Build: 2026-08-12
+  Features V1: Sidebar nav, Approval Workflow, Evidence Fields, Admin Config + Competency Upload, Review Log
+-->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDP-001 DEMO — ระบบแผนพัฒนารายบุคคล | HR Digital Products</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1B2B4B;--blue:#2563EB;--teal:#0F766E;--orange:#EA580C;
+  --light:#F4F7FB;--border:#E0EAF6;--text:#1A2D44;--muted:#5A7A96;
+  --danger:#dc2626;--success:#16a34a;--warning:#b8640a;
+  --surface:#fff;--radius:10px;
+  --shadow:0 1px 8px rgba(27,78,134,0.08);
+}
+html,body{height:100%;font-family:'Sarabun','Prompt',Arial,sans-serif;background:var(--light);color:var(--text);}
+.copy-bar{background:var(--navy);color:rgba(255,255,255,.6);font-size:10px;padding:4px 16px;text-align:center;}
+
+/* LAYOUT */
+.app-wrap{display:flex;min-height:calc(100vh - 28px);}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh - 28px);overflow-y:auto;}
+.sb-brand{padding:18px 14px 14px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-logo{display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),#6FB0DE);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.sb-logo-icon i{color:#fff;font-size:17px;}
+.sb-brand-name{font-size:13px;font-weight:700;color:#fff;line-height:1.2;font-family:'Prompt',Arial;}
+.sb-brand-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;}
+.sb-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:2px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background .15s;}
+.sb-item i{font-size:17px;color:rgba(255,255,255,.45);width:20px;}
+.sb-item span{font-size:13px;color:rgba(255,255,255,.55);font-weight:400;}
+.sb-item.active{background:rgba(37,99,235,.25);}
+.sb-item.active i,.sb-item.active span{color:#6FB0DE;font-weight:600;}
+.sb-item:hover:not(.active){background:rgba(255,255,255,.06);}
+.sb-divider{height:1px;background:rgba(255,255,255,.08);margin:6px 8px;}
+.sb-section-label{font-size:10px;color:rgba(255,255,255,.3);padding:4px 10px;text-transform:uppercase;letter-spacing:.5px;}
+.sb-footer{padding:10px 8px 14px;border-top:1px solid rgba(255,255,255,.08);}
+.sb-user{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;}
+.sb-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+.sb-user-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.75);}
+.sb-user-sub{font-size:10px;color:rgba(255,255,255,.35);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.top-bar{background:var(--surface);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;}
+.page-title{font-size:16px;font-weight:700;color:var(--navy);font-family:'Prompt',Arial;}
+.top-right{display:flex;align-items:center;gap:8px;}
+.date-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--surface);}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.icon-btn:hover{background:var(--light);}
+.icon-btn i{font-size:15px;color:var(--muted);}
+.lang-pill{padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;color:var(--navy);font-family:'Sarabun',Arial;}
+
+/* SECTION */
+.page-section{display:none;padding:20px 24px;flex:1;overflow-y:auto;}
+.page-section.active{display:block;}
+
+/* APPROVAL STATUS BAR */
+.approval-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.approval-steps{display:flex;align-items:center;gap:0;flex:1;}
+.ap-step{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);}
+.ap-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;background:var(--surface);}
+.ap-line{flex:1;height:2px;background:var(--border);min-width:30px;}
+.ap-step.done .ap-dot{background:var(--success);border-color:var(--success);color:#fff;}
+.ap-step.done span{color:var(--success);}
+.ap-step.current .ap-dot{background:var(--blue);border-color:var(--blue);color:#fff;}
+.ap-step.current span{color:var(--blue);}
+.ap-step.approved .ap-dot{background:var(--success);border-color:var(--success);color:#fff;}
+.ap-step.approved span{color:var(--success);}
+.ap-line.done{background:var(--success);}
+.ap-actions{display:flex;gap:8px;}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:16px;}
+.card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.card-title i{font-size:16px;color:var(--blue);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi{background:var(--surface);border-radius:var(--radius);padding:16px 18px;border-left:4px solid var(--blue);box-shadow:var(--shadow);}
+.kpi.teal{border-left-color:var(--teal);}
+.kpi.orange{border-left-color:var(--orange);}
+.kpi.green{border-left-color:var(--success);}
+.kpi-lbl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.kpi-val{font-size:26px;font-weight:700;color:var(--navy);}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* FORMS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.form-row.r3{grid-template-columns:1fr 1fr 1fr;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{font-size:11px;color:var(--muted);font-weight:600;}
+.form-group input,.form-group select,.form-group textarea{border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;font-family:'Sarabun',Arial;color:var(--text);outline:none;background:var(--surface);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);}
+.form-group input:disabled,.form-group select:disabled,.form-group textarea:disabled{background:#f1f5f9;color:var(--muted);cursor:not-allowed;}
+.form-group textarea{resize:vertical;min-height:64px;}
+.field-locked{position:relative;}
+.field-locked::after{content:'🔒';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:7px;padding:8px 16px;cursor:pointer;font-size:13px;font-family:'Sarabun',Arial;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-teal:hover{background:#0e6460;}
+.btn-orange{background:var(--orange);color:#fff;}
+.btn-success{background:var(--success);color:#fff;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-outline{background:var(--surface);color:var(--navy);border:1px solid var(--border);}
+.btn-outline:hover{background:var(--light);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+.badge-high{background:#fef2f2;color:#dc2626;}
+.badge-med{background:#fff7ed;color:#ea580c;}
+.badge-low{background:#f0fdf4;color:#16a34a;}
+.badge-plan{background:#eff6ff;color:#2563EB;}
+.badge-prog{background:#fef9c3;color:#a16207;}
+.badge-done{background:#f0fdf4;color:#16a34a;}
+.badge-risk{background:#fef2f2;color:#dc2626;}
+.badge-draft{background:#f8fafc;color:#64748b;}
+.badge-submitted{background:#fff7ed;color:#ea580c;}
+.badge-approved{background:#f0fdf4;color:#16a34a;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);}
+.data-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.data-tbl th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;font-size:11px;white-space:nowrap;}
+.data-tbl td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.data-tbl tr:hover td{background:#f8fafc;}
+.data-tbl tr:last-child td{border-bottom:none;}
+
+/* PROGRESS */
+.prog-wrap{background:#f1f5f9;border-radius:6px;height:7px;overflow:hidden;min-width:80px;}
+.prog-bar{height:100%;background:var(--blue);border-radius:6px;}
+.prog-bar.teal{background:var(--teal);}
+.prog-bar.orange{background:var(--orange);}
+.prog-bar.red{background:var(--danger);}
+
+/* EVIDENCE PANEL */
+.ev-panel{display:none;background:#f8fafc;border-top:1px solid var(--border);padding:12px 14px;}
+.ev-panel.open{display:block;}
+.ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.ev-note,.ev-url{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12px;font-family:'Sarabun',Arial;outline:none;}
+.ev-note:focus,.ev-url:focus{border-color:var(--blue);}
+
+/* REVIEW LOG */
+.review-log{margin-top:16px;}
+.rl-item{border-radius:8px;border-left:4px solid var(--blue);background:var(--surface);padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);}
+.rl-item.on-track{border-left-color:var(--success);}
+.rl-item.needs-attention{border-left-color:var(--orange);}
+.rl-item.at-risk{border-left-color:var(--danger);}
+.rl-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.rl-date{font-size:11px;color:var(--muted);}
+.rl-notes{font-size:12px;color:var(--text);line-height:1.5;}
+.rl-next{font-size:11px;color:var(--blue);margin-top:4px;}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:22px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border);}
+.tl-item{position:relative;margin-bottom:16px;}
+.tl-dot{position:absolute;left:-18px;top:2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--surface);}
+.tl-dot.done{background:var(--blue);}
+.tl-dot.warn{border-color:var(--orange);}
+.tl-date{font-size:10px;color:var(--muted);}
+.tl-title{font-size:13px;font-weight:600;color:var(--text);}
+.tl-sub{font-size:11px;color:var(--muted);}
+
+/* AI BOX */
+.ai-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin-top:12px;}
+.ai-lbl{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:4px;}
+.ai-text{font-size:12px;color:#1e40af;line-height:1.6;}
+.ai-warning{background:#fff7ed;border:1px solid #fed7aa;}
+.ai-warning .ai-lbl,.ai-warning .ai-text{color:#9a3412;}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:32px 20px;text-align:center;cursor:pointer;background:var(--surface);transition:all .2s;margin-bottom:14px;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:#eff6ff;}
+.upload-icon{font-size:32px;color:var(--muted);margin-bottom:8px;}
+.upload-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+.upload-hint{font-size:11px;color:var(--muted);}
+
+/* COMPETENCY BARS */
+.comp-row{margin-bottom:10px;}
+.comp-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;}
+.comp-name{color:var(--text);font-weight:500;}
+.comp-score{font-weight:700;}
+.comp-score.high{color:var(--success);}
+.comp-score.mid{color:var(--orange);}
+.comp-score.low{color:var(--danger);}
+
+/* PIN MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:var(--surface);border-radius:14px;padding:28px 32px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.modal-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.pin-input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;border:2px solid var(--border);border-radius:8px;padding:12px;font-family:'Sarabun',Arial;outline:none;margin-bottom:14px;}
+.pin-input:focus{border-color:var(--blue);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--navy);color:#fff;padding:11px 16px;border-radius:8px;font-size:12px;font-family:'Sarabun',Arial;max-width:300px;animation:slideIn .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.toast.success{background:var(--success);}
+.toast.error{background:var(--danger);}
+.toast.warn{background:var(--warning);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* 70-20-10 */
+.model-bar{display:flex;gap:6px;margin-bottom:14px;}
+.ai-gen-panel{background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%);border:1.5px solid #bfdbfe;border-radius:12px;padding:18px 20px;margin-bottom:18px;}
+.ai-gen-title{font-size:14px;font-weight:700;color:#1B2B4B;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.ai-gen-title i{font-size:18px;color:#2563EB;}
+.ai-gen-badge{background:#2563EB;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.ai-result-cols{display:grid;grid-template-columns:7fr 2fr 1fr;gap:10px;margin-top:14px;}
+.ai-col{border-radius:10px;padding:12px 14px;min-height:80px;}
+.ai-col-70{background:#eff6ff;border:1px solid #bfdbfe;}
+.ai-col-20{background:#f0fdf4;border:1px solid #bbf7d0;}
+.ai-col-10{background:#fff7ed;border:1px solid #fed7aa;}
+.ai-col-hdr{font-size:11px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ai-col-hdr-70{color:#1e40af;}
+.ai-col-hdr-20{color:#166534;}
+.ai-col-hdr-10{color:#9a3412;}
+.ai-act-item{background:rgba(255,255,255,0.7);border-radius:7px;padding:8px 10px;margin-bottom:6px;font-size:12px;}
+.ai-act-name{font-weight:600;color:#1A2D44;margin-bottom:2px;}
+.ai-act-due{font-size:10px;color:#5A7A96;}
+.ai-act-cb{display:flex;align-items:flex-start;gap:6px;}
+.ai-act-cb input[type=checkbox]{margin-top:2px;cursor:pointer;}
+.ai-inject-bar{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap;}
+.spinning{animation:spin 1s linear infinite;}
+.model-block{text-align:center;padding:10px 6px;border-radius:8px;font-size:11px;}
+.m70{flex:7;background:#eff6ff;color:#1e40af;}
+.m20{flex:2;background:#f0fdf4;color:#166534;}
+.m10{flex:1;background:#fff7ed;color:#9a3412;}
+.model-num{font-size:18px;font-weight:700;display:block;}
+
+/* ALERT */
+.alert{border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.alert-warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+
+/* SEARCH */
+.search-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'Sarabun',Arial;outline:none;}
+.search-input:focus{border-color:var(--blue);}
+.filter-sel{padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sarabun',Arial;font-size:13px;background:var(--surface);cursor:pointer;}
+
+/* PRINT */
+@media print{
+  .sidebar,.top-bar,.btn-row,.btn,.approval-bar .ap-actions,
+  .copy-bar,.toast-wrap,.modal-overlay,.upload-zone,.search-bar,.icon-btn,.lang-pill{display:none!important;}
+  .app-wrap{display:block;}
+  .main{overflow:visible;}
+  .page-section{display:block!important;padding:10px;}
+  .card{box-shadow:none;border:0.5px solid #ccc;break-inside:avoid;}
+  .rl-item{break-inside:avoid;}
+  body{background:#fff;}
+}
+
+/* FOOTER */
+.app-footer{background:var(--navy);color:rgba(255,255,255,.5);font-size:10px;padding:10px 24px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="copy-bar">🔒 DEMO VERSION — IDP-001 | © 2026 HR Digital Products by Pattamapanee Thassakhorn | <a href="mailto:pattamapanee.tha@gmail.com" style="color:#93c5fd">สั่งซื้อ Full Version ฿990</a></div>
+
+<div class="app-wrap">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">
+        <div class="sb-logo-icon"><i class="ti ti-notebook" aria-hidden="true"></i></div>
+        <div>
+          <div class="sb-brand-name">IDP-001</div>
+          <div class="sb-brand-sub">HR Digital Products</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">หลัก / Main</div>
+      <div class="sb-item active" onclick="switchSec('overview',this)">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+        <span data-th="ภาพรวม Dashboard" data-en="Dashboard">ภาพรวม Dashboard</span>
+      </div>
+      <div class="sb-item" onclick="switchSec('employee',this)">
+        <i class="ti ti-user-circle" aria-hidden="true"></i>
+        <span data-th="ข้อมูลพนักงาน" data-en="Employee Profile">ข้อมูลพนักงาน</span>
+      </div>
+      <div class="sb-item" onclick="switchSec('goals',this)">
+        <i class="ti ti-target" aria-hidden="true"></i>
+        <span data-th="เป้าหมายพัฒนา" data-en="Dev Goals">เป้าหมายพัฒนา</span>
+      </div>
+      <div class="sb-item" onclick="switchSec('activity',this)">
+        <i class="ti ti-list-check" aria-hidden="true"></i>
+        <span data-th="แผนกิจกรรม 70-20-10" data-en="Activity Plan">แผนกิจกรรม 70-20-10</span>
+      </div>
+      <div class="sb-item" onclick="switchSec('ai',this)">
+        <i class="ti ti-robot" aria-hidden="true"></i>
+        <span data-th="AI Gap Analysis" data-en="AI Gap Analysis">AI Gap Analysis</span>
+      </div>
+      <div class="sb-item" onclick="switchSec('export',this)">
+        <i class="ti ti-file-analytics" aria-hidden="true"></i>
+        <span data-th="Export & รายงาน" data-en="Export">Export & รายงาน</span>
+      </div>
+      <div class="sb-divider"></div>
+      <div class="sb-section-label">ระบบ / System</div>
+      <div class="sb-item" onclick="openAdminModal()">
+        <i class="ti ti-settings" aria-hidden="true"></i>
+        <span data-th="⚙️ Admin Config" data-en="⚙️ Admin Config">⚙️ Admin Config</span>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">HR</div>
+        <div>
+          <div class="sb-user-name">HR Admin</div>
+          <div class="sb-user-sub">pattamapanee.tha@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="top-bar">
+      <div class="page-title" id="pageTitle">ภาพรวม Dashboard</div>
+      <div class="top-right">
+        <div class="date-badge"><i class="ti ti-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
+        <button class="icon-btn" onclick="window.print()" title="Print"><i class="ti ti-printer" aria-hidden="true"></i></button>
+        <button class="lang-pill" onclick="toggleLang()">🌐 EN/TH</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: DASHBOARD ===== -->
+    <div class="page-section active" id="section-overview">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl" data-th="พนักงานในระบบ" data-en="Total Employees">พนักงานในระบบ</div><div class="kpi-val">128</div><div class="kpi-sub">คน / people</div></div>
+        <div class="kpi teal"><div class="kpi-lbl" data-th="มี IDP แล้ว" data-en="IDP Created">มี IDP แล้ว</div><div class="kpi-val">94</div><div class="kpi-sub">73.4% coverage</div></div>
+        <div class="kpi orange"><div class="kpi-lbl" data-th="รออนุมัติ" data-en="Pending Approval">รออนุมัติ</div><div class="kpi-val" id="kv-pending">8</div><div class="kpi-sub" data-th="รอ Manager approve" data-en="Awaiting manager">รอ Manager approve</div></div>
+        <div class="kpi green"><div class="kpi-lbl" data-th="Approved แล้ว" data-en="Approved">Approved แล้ว</div><div class="kpi-val">61</div><div class="kpi-sub">64.9% of IDP</div></div>
+      </div>
+      <div class="row2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-building" aria-hidden="true"></i><span data-th="สถานะ IDP รายแผนก" data-en="IDP by Department">สถานะ IDP รายแผนก</span></div>
+          <table class="data-tbl">
+            <tr><th data-th="แผนก" data-en="Dept">แผนก</th><th>IDP</th><th data-th="Approved" data-en="Approved">Approved</th><th>Coverage</th></tr>
+            <tr><td>HRD</td><td>12/12</td><td><span class="badge badge-done">12</span></td><td><div class="prog-wrap"><div class="prog-bar" style="width:100%"></div></div></td></tr>
+            <tr><td>Operations</td><td>38/45</td><td><span class="badge badge-done">30</span></td><td><div class="prog-wrap"><div class="prog-bar" style="width:84%"></div></div></td></tr>
+            <tr><td>Finance</td><td>14/18</td><td><span class="badge badge-prog">10</span></td><td><div class="prog-wrap"><div class="prog-bar teal" style="width:78%"></div></div></td></tr>
+            <tr><td>Engineering</td><td>20/32</td><td><span class="badge badge-prog">9</span></td><td><div class="prog-wrap"><div class="prog-bar orange" style="width:63%"></div></div></td></tr>
+            <tr><td>Sales</td><td>10/21</td><td><span class="badge badge-risk">0</span></td><td><div class="prog-wrap"><div class="prog-bar red" style="width:48%"></div></div></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span data-th="IDP ต้องติดตาม" data-en="IDPs Needing Attention">IDP ต้องติดตาม</span></div>
+          <table class="data-tbl">
+            <tr><th data-th="ชื่อ" data-en="Name">ชื่อ</th><th data-th="เป้าหมาย" data-en="Goal">เป้าหมาย</th><th data-th="สถานะ" data-en="Status">สถานะ</th><th>Progress</th></tr>
+            <tr><td><strong>สมชาย ใจดี</strong></td><td>Data Analytics</td><td><span class="badge badge-risk">At Risk</span></td><td><div class="prog-wrap"><div class="prog-bar orange" style="width:45%"></div></div></td></tr>
+            <tr><td><strong>วีรชัย สมาร์ท</strong></td><td>Digital Mktg</td><td><span class="badge badge-risk">At Risk</span></td><td><div class="prog-wrap"><div class="prog-bar red" style="width:25%"></div></div></td></tr>
+            <tr><td><strong>สุดา รักเรียน</strong></td><td>Leadership</td><td><span class="badge badge-submitted">Submitted</span></td><td><div class="prog-wrap"><div class="prog-bar" style="width:80%"></div></div></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: EMPLOYEE PROFILE ===== -->
+    <div class="page-section" id="section-employee">
+      <!-- Approval Bar -->
+      <div class="approval-bar" id="approvalBar">
+        <div class="approval-steps">
+          <div class="ap-step done" id="apStep1">
+            <div class="ap-dot"><i class="ti ti-check" style="font-size:10px"></i></div>
+            <span data-th="Draft" data-en="Draft">Draft</span>
+          </div>
+          <div class="ap-line" id="apLine1"></div>
+          <div class="ap-step current" id="apStep2">
+            <div class="ap-dot">2</div>
+            <span data-th="Submitted" data-en="Submitted">Submitted</span>
+          </div>
+          <div class="ap-line" id="apLine2"></div>
+          <div class="ap-step" id="apStep3">
+            <div class="ap-dot">3</div>
+            <span data-th="Manager Approved" data-en="Manager Approved">Manager Approved</span>
+          </div>
+        </div>
+        <div class="ap-actions" id="apActions">
+          <button class="btn btn-outline btn-sm" onclick="setStatus('draft')"><i class="ti ti-edit" aria-hidden="true"></i> <span data-th="แก้ไข (Draft)" data-en="Edit (Draft)">แก้ไข (Draft)</span></button>
+          <button class="btn btn-teal btn-sm" onclick="setStatus('submitted')"><i class="ti ti-send" aria-hidden="true"></i> <span data-th="Submit อนุมัติ" data-en="Submit">Submit อนุมัติ</span></button>
+          <button class="btn btn-success btn-sm" onclick="openApproveModal()"><i class="ti ti-circle-check" aria-hidden="true"></i> <span data-th="Manager Approve" data-en="Approve">Manager Approve</span></button>
+        </div>
+      </div>
+      <!-- Approved lock banner -->
+      <div class="alert alert-success hidden" id="approvedBanner">
+        <i class="ti ti-lock" aria-hidden="true"></i>
+        <span id="approvedBannerText">IDP นี้ได้รับการอนุมัติแล้ว — ฟอร์มถูก lock</span>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="requestUnlock()">ขอ Unlock</button>
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-user" aria-hidden="true"></i><span data-th="ข้อมูลพนักงาน" data-en="Employee Info">ข้อมูลพนักงาน</span></div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="รหัสพนักงาน" data-en="Employee ID">รหัสพนักงาน</label><input type="text" id="f-empid" value="EMP-2024-089" class="lockable"></div>
+            <div class="form-group"><label data-th="ชื่อ-นามสกุล" data-en="Full Name">ชื่อ-นามสกุล</label><input type="text" id="f-name" value="สมชาย ใจดี" class="lockable"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="ตำแหน่ง" data-en="Position">ตำแหน่ง</label><input type="text" id="f-pos" value="Senior Engineer" class="lockable"></div>
+            <div class="form-group"><label data-th="แผนก" data-en="Department">แผนก</label>
+              <select id="f-dept" class="lockable"><option>Engineering</option><option>HRD</option><option>Finance</option><option>Operations</option><option>Sales</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="ระดับ / Grade" data-en="Grade">ระดับ / Grade</label>
+              <select id="f-grade" class="lockable"><option>G5 — Senior</option><option>G4 — Associate</option><option>G6 — Lead</option><option>G7 — Manager</option></select>
+            </div>
+            <div class="form-group"><label data-th="ผู้จัดการ" data-en="Manager">ผู้จัดการ</label><input type="text" id="f-mgr" value="วิชัย ดีงาม" class="lockable"></div>
+          </div>
+          <div class="form-group" style="margin-top:6px"><label data-th="เป้าหมาย Career (3 ปี)" data-en="Career Goal (3 yr)">เป้าหมาย Career (3 ปี)</label>
+            <textarea id="f-career" class="lockable">ต้องการก้าวเป็น Lead Engineer และพัฒนาทักษะ Data Analytics เพื่อรองรับ Industry 4.0</textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveEmployee()"><i class="ti ti-device-floppy" aria-hidden="true"></i> <span data-th="บันทึก" data-en="Save">บันทึก</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-chart-radar" aria-hidden="true"></i><span data-th="Competency Assessment" data-en="Competency Assessment">Competency Assessment</span></div>
+          <div id="compRows"></div>
+          <div class="ai-box" id="compAiBox">
+            <div class="ai-lbl"><i class="ti ti-robot" aria-hidden="true"></i> AI Insight</div>
+            <div class="ai-text" id="compAiText">ช่องว่างหลักคือ <strong>Data Analytics</strong> (ห่าง 3 ระดับจากเป้า) — แนะนำเน้นที่ Python / Power BI เป็นอันดับแรก เพื่อ unlock ศักยภาพ Lead Engineer</div>
+          </div>
+          <div class="ai-warning ai-box hidden" id="noFrameworkWarn">
+            <div class="ai-lbl">⚠️ ยังไม่ได้ upload Competency Framework</div>
+            <div class="ai-text">AI ใช้ generic model — ไปที่ Admin Config เพื่ออัปโหลด framework ของบริษัท เพื่อผล analysis ที่แม่นยำกว่า</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: GOALS ===== -->
+    <div class="page-section" id="section-goals">
+      <div class="alert alert-warn" id="goalAlert">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+        <span data-th="มี 1 เป้าหมายครบกำหนดภายใน 30 วัน — กรุณาตรวจสอบ" data-en="1 goal due within 30 days — please review">มี 1 เป้าหมายครบกำหนดภายใน 30 วัน — กรุณาตรวจสอบ</span>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-plus" aria-hidden="true"></i><span data-th="เพิ่มเป้าหมายพัฒนา" data-en="Add Development Goal">เพิ่มเป้าหมายพัฒนา</span></div>
+        <div class="form-row">
+          <div class="form-group"><label data-th="ชื่อเป้าหมาย" data-en="Goal Title">ชื่อเป้าหมาย</label><input type="text" id="g-title" placeholder="เช่น เรียน Python for Data Analysis"></div>
+          <div class="form-group"><label data-th="ประเภท" data-en="Type">ประเภท</label>
+            <select id="g-type"><option value="Technical">Technical Skill</option><option value="Soft">Soft Skill</option><option value="Leadership">Leadership</option><option value="Cert">Certification</option></select>
+          </div>
+        </div>
+        <div class="form-row r3">
+          <div class="form-group"><label>Priority</label>
+            <select id="g-pri"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
+          </div>
+          <div class="form-group"><label data-th="วันเริ่ม" data-en="Start Date">วันเริ่ม</label><input type="date" id="g-start" value="2026-08-12"></div>
+          <div class="form-group"><label data-th="วันเสร็จ" data-en="End Date">วันเสร็จ</label><input type="date" id="g-end" value="2026-11-30"></div>
+        </div>
+        <div class="form-group"><label data-th="KPI วัดผล / Success Criteria" data-en="Success Criteria">KPI วัดผล / Success Criteria</label>
+          <input type="text" id="g-kpi" placeholder="เช่น ผ่านการอบรม + ใช้งานจริงใน project ภายใน 3 เดือน">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addGoal()"><i class="ti ti-plus" aria-hidden="true"></i> <span data-th="เพิ่มเป้าหมาย" data-en="Add Goal">เพิ่มเป้าหมาย</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-target" aria-hidden="true"></i><span data-th="เป้าหมายทั้งหมด" data-en="All Goals">เป้าหมายทั้งหมด</span></div>
+        <div class="tbl-wrap"><table class="data-tbl" id="goalTable">
+          <thead><tr><th data-th="เป้าหมาย" data-en="Goal">เป้าหมาย</th><th>Type</th><th>Priority</th><th data-th="ครบกำหนด" data-en="Due">ครบกำหนด</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="goalBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: ACTIVITY PLAN ===== -->
+    <div class="page-section" id="section-activity">
+      <div class="row2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-list-check" aria-hidden="true"></i><span data-th="แผนกิจกรรม 70-20-10" data-en="70-20-10 Activity Plan">แผนกิจกรรม 70-20-10</span></div>
+          <div class="ai-gen-panel">
+            <div class="ai-gen-title">
+              <i class="ti ti-wand" aria-hidden="true"></i>
+              <span data-th="🤖 AI สร้างแผนกิจกรรม 70-20-10" data-en="🤖 AI Generate 70-20-10 Plan">🤖 AI สร้างแผนกิจกรรม 70-20-10</span>
+              <span class="ai-gen-badge">claude-sonnet-4-6</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-th="เลือกเป้าหมายที่ต้องการพัฒนา" data-en="Select Development Goal">เลือกเป้าหมายที่ต้องการพัฒนา</label>
+                <select id="aig-goal"></select>
+              </div>
+              <div class="form-group">
+                <label data-th="ระยะเวลา" data-en="Timeline">ระยะเวลา</label>
+                <select id="aig-timeline">
+                  <option value="3">3 เดือน</option>
+                  <option value="6" selected>6 เดือน</option>
+                  <option value="12">12 เดือน</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-th="ลักษณะงาน / Work Context" data-en="Work Context">ลักษณะงาน / Work Context</label>
+                <select id="aig-context">
+                  <option value="factory">🏭 โรงงาน / Factory</option>
+                  <option value="office">🏢 สำนักงาน / Office</option>
+                  <option value="hybrid">🔄 Hybrid</option>
+                  <option value="field">🌐 Field / Remote</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-th="ระดับพนักงาน" data-en="Employee Level">ระดับพนักงาน</label>
+                <select id="aig-level">
+                  <option value="junior">Junior / Staff</option>
+                  <option value="senior" selected>Senior / Specialist</option>
+                  <option value="lead">Lead / Supervisor</option>
+                  <option value="manager">Manager / Head</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-primary" onclick="runAIGenerate()" id="aigBtn">
+                <i class="ti ti-wand" aria-hidden="true"></i>
+                <span data-th="Generate แผนกิจกรรม" data-en="Generate Activity Plan">Generate แผนกิจกรรม</span>
+              </button>
+              <span style="font-size:11px;color:#5A7A96;align-self:center" data-th="AI จะสร้างกิจกรรมที่เหมาะสมกับเป้าหมายและบริบทงานของคุณ" data-en="AI creates activities matched to your goal and work context">AI จะสร้างกิจกรรมที่เหมาะสมกับเป้าหมายและบริบทงานของคุณ</span>
+            </div>
+            <div id="aigResult" style="margin-top:0"></div>
+          </div>
+          <div class="model-bar">
+            <div class="model-block m70"><span class="model-num">70%</span>On-the-Job</div>
+            <div class="model-block m20"><span class="model-num">20%</span>Coaching</div>
+            <div class="model-block m10"><span class="model-num">10%</span>Training</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="ชื่อกิจกรรม" data-en="Activity Name">ชื่อกิจกรรม</label><input type="text" id="a-name" placeholder="เช่น Lead mini data project"></div>
+            <div class="form-group"><label data-th="ประเภท" data-en="Type">ประเภท</label>
+              <select id="a-type"><option value="70">70% — On-the-Job</option><option value="20">20% — Coaching</option><option value="10">10% — Training</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="เชื่อมกับเป้าหมาย" data-en="Linked Goal">เชื่อมกับเป้าหมาย</label><input type="text" id="a-goal" placeholder="เช่น Python for Data Analysis"></div>
+            <div class="form-group"><label data-th="ครบกำหนด" data-en="Due Date">ครบกำหนด</label><input type="date" id="a-due" value="2026-10-31"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addActivity()"><i class="ti ti-plus" aria-hidden="true"></i> <span data-th="เพิ่มกิจกรรม" data-en="Add Activity">เพิ่มกิจกรรม</span></button>
+          </div>
+          <div id="activityList" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-timeline" aria-hidden="true"></i><span data-th="Review Log — บันทึกการ Review" data-en="Review Log">Review Log — บันทึกการ Review</span></div>
+          <div class="form-row">
+            <div class="form-group"><label data-th="ผู้ Review" data-en="Reviewer">ผู้ Review</label><input type="text" id="rl-reviewer" placeholder="ชื่อ HR/Manager"></div>
+            <div class="form-group"><label data-th="วันที่" data-en="Date">วันที่</label><input type="date" id="rl-date" value="2026-08-12"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px"><label data-th="ประเมินสถานะ" data-en="Assessment">ประเมินสถานะ</label>
+            <select id="rl-rating"><option value="on-track">✅ On Track</option><option value="needs-attention">⚠️ Needs Attention</option><option value="at-risk">🔴 At Risk</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:8px"><label data-th="หมายเหตุ / Notes" data-en="Notes">หมายเหตุ / Notes</label>
+            <textarea id="rl-notes" placeholder="บันทึกสิ่งที่คุยกัน เช่น ผลงาน progress ปัญหาที่พบ"></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:8px"><label data-th="Next Action" data-en="Next Action">Next Action</label>
+            <input type="text" id="rl-next" placeholder="เช่น นัด check-in อีกครั้งในเดือนหน้า">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-teal" onclick="addReviewLog()"><i class="ti ti-plus" aria-hidden="true"></i> <span data-th="บันทึก Review" data-en="Save Review">บันทึก Review</span></button>
+          </div>
+          <div class="review-log" id="reviewLogList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: AI GAP ANALYSIS ===== -->
+    <div class="page-section" id="section-ai">
+      <div class="row2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-robot" aria-hidden="true"></i><span data-th="AI Gap Analysis Engine" data-en="AI Gap Analysis Engine">AI Gap Analysis Engine</span></div>
+          <div class="ai-warning ai-box hidden" id="aiFrameworkWarn" style="margin-bottom:12px">
+            <div class="ai-lbl">⚠️ ไม่พบ Competency Framework</div>
+            <div class="ai-text">กรุณาไปที่ Admin Config เพื่ออัปโหลด framework ของบริษัท เพื่อให้ AI วิเคราะห์ได้แม่นยำขึ้น</div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px"><label data-th="ตำแหน่งเป้าหมาย (Career Goal)" data-en="Target Position">ตำแหน่งเป้าหมาย (Career Goal)</label><input type="text" id="ai-target" value="Lead Engineer / Data Lead"></div>
+          <div class="form-group" style="margin-bottom:10px"><label data-th="Competency ปัจจุบัน (ชื่อ:คะแนน 1-5 คั่นด้วย comma)" data-en="Current Competency">Competency ปัจจุบัน</label>
+            <textarea id="ai-comps" style="min-height:70px">Technical Skills:4, Data Analytics:2, Leadership:3, Communication:4, Problem Solving:5</textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:14px"><label data-th="Timeline เป้าหมาย" data-en="Target Timeline">Timeline เป้าหมาย</label>
+            <select id="ai-timeline"><option>6 เดือน</option><option selected>12 เดือน</option><option>18 เดือน</option><option>24 เดือน</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="runAI()" style="width:100%"><i class="ti ti-brain" aria-hidden="true"></i> <span data-th="วิเคราะห์ด้วย AI (Claude)" data-en="Analyze with AI">วิเคราะห์ด้วย AI (Claude)</span></button>
+          <div id="aiResult" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-chart-radar" aria-hidden="true"></i><span data-th="Skill Gap Radar" data-en="Skill Gap Radar">Skill Gap Radar</span></div>
+          <svg viewBox="0 0 260 240" style="width:100%;max-height:220px">
+            <g transform="translate(130,120)">
+              <polygon points="0,-90 78,-45 78,45 0,90 -78,45 -78,-45" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              <polygon points="0,-63 55,-32 55,32 0,63 -55,32 -55,-32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              <polygon points="0,-72 54,-27 27,54 -54,45 -63,-18" fill="rgba(37,99,235,0.18)" stroke="#2563EB" stroke-width="1.5"/>
+              <polygon points="0,-90 70,-36 36,72 -63,54 -78,-27" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="4,3"/>
+              <text y="-98" text-anchor="middle" font-size="11" fill="#5A7A96" font-family="Sarabun,Arial">Technical (4)</text>
+              <text x="86" y="-28" font-size="11" fill="#EA580C" font-family="Sarabun,Arial">Data (2)⚠</text>
+              <text x="82" y="58" font-size="11" fill="#5A7A96" font-family="Sarabun,Arial">Leadership(3)</text>
+              <text y="104" text-anchor="middle" font-size="11" fill="#5A7A96" font-family="Sarabun,Arial">Comm (4)</text>
+              <text x="-92" y="58" font-size="11" fill="#16a34a" font-family="Sarabun,Arial">Problem(5)</text>
+            </g>
+          </svg>
+          <div style="display:flex;gap:16px;justify-content:center;font-size:11px;color:var(--muted);margin-top:4px">
+            <span style="color:var(--blue)">— ปัจจุบัน</span>
+            <span style="color:var(--danger)">-- เป้าหมาย</span>
+          </div>
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">Current avg score</span><span style="font-weight:700;color:var(--navy)">3.6 / 5.0</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">Target avg score</span><span style="font-weight:700;color:var(--success)">4.5 / 5.0</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">Gap ที่ต้องปิด</span><span style="font-weight:700;color:var(--orange)">0.9 ระดับ</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12px"><span style="color:var(--muted)">Critical gap</span><span style="font-weight:700;color:var(--danger)">Data Analytics</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: EXPORT ===== -->
+    <div class="page-section" id="section-export">
+      <div class="row2">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-download" aria-hidden="true"></i><span data-th="Export รายงาน" data-en="Export Reports">Export รายงาน</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" onclick="exportExcel()" style="text-align:left;padding:12px 16px;justify-content:flex-start">
+              <i class="ti ti-table" aria-hidden="true"></i>
+              <div><div data-th="Export Excel — IDP Summary" data-en="Export Excel — IDP Summary">Export Excel — IDP Summary</div><div style="font-size:11px;opacity:.8;font-weight:400" data-th="รายงานสรุป IDP ทุกพนักงาน" data-en="All employee IDP summary">รายงานสรุป IDP ทุกพนักงาน</div></div>
+            </button>
+            <button class="btn btn-teal" onclick="window.print()" style="text-align:left;padding:12px 16px;justify-content:flex-start">
+              <i class="ti ti-printer" aria-hidden="true"></i>
+              <div><div data-th="Print — IDP Card (A4)" data-en="Print — IDP Card (A4)">Print — IDP Card (A4)</div><div style="font-size:11px;opacity:.8;font-weight:400" data-th="IDP รายบุคคล พร้อม Review Log" data-en="Individual IDP with Review Log">IDP รายบุคคล พร้อม Review Log</div></div>
+            </button>
+            <button class="btn btn-orange" onclick="exportGapExcel()" style="text-align:left;padding:12px 16px;justify-content:flex-start">
+              <i class="ti ti-chart-bar" aria-hidden="true"></i>
+              <div><div data-th="Export Excel — Skill Gap Report" data-en="Export Excel — Gap Report">Export Excel — Skill Gap Report</div><div style="font-size:11px;opacity:.8;font-weight:400" data-th="Skill gap รายบุคคลและรายแผนก" data-en="Individual and dept skill gaps">Skill gap รายบุคคลและรายแผนก</div></div>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-chart-pie" aria-hidden="true"></i><span data-th="สรุป IDP Q3/2026" data-en="IDP Summary Q3/2026">สรุป IDP Q3/2026</span></div>
+          <div id="exportSummary"></div>
+          <div class="ai-box" style="margin-top:12px">
+            <div class="ai-lbl"><i class="ti ti-robot" aria-hidden="true"></i> Executive AI Summary</div>
+            <div class="ai-text">IDP coverage อยู่ที่ 73.4% — ต่ำกว่า target 80% โดยแผนก <strong>Sales</strong> และ <strong>Engineering</strong> ต้องการการสนับสนุนเร่งด่วน แนะนำจัด IDP clinic รอบพิเศษในเดือนนี้ และ escalate กรณี "At Risk" ให้ Director รับทราบ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADMIN CONFIG MODAL -->
+<div class="modal-overlay hidden" id="adminModal">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-title"><i class="ti ti-settings" style="font-size:18px;vertical-align:-3px"></i> Admin Config</div>
+    <div class="modal-sub" data-th="ใส่ Admin PIN เพื่อเข้าถึง" data-en="Enter Admin PIN to access">ใส่ Admin PIN เพื่อเข้าถึง (default: 1234)</div>
+    <input type="password" class="pin-input" id="adminPin" placeholder="••••" maxlength="4">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAdminModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="verifyAdmin()">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN CONFIG PANEL (shown after PIN verified) -->
+<div class="modal-overlay hidden" id="adminPanel">
+  <div class="modal-box" style="max-width:560px;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="modal-title">⚙️ Admin Config</div>
+      <button class="btn btn-outline btn-sm" onclick="closeAdminPanel()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title"><i class="ti ti-upload" aria-hidden="true"></i> Upload Competency Framework</div>
+      <div class="upload-zone" onclick="document.getElementById('cfFile').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleCFDrop(event)">
+        <div class="upload-icon"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i></div>
+        <div class="upload-title" data-th="คลิกหรือลาก CSV/Excel มาวาง" data-en="Click or drag CSV/Excel">คลิกหรือลาก CSV/Excel มาวาง</div>
+        <div class="upload-hint">รองรับ .xlsx, .csv — columns: Competency, Target_Score</div>
+        <input type="file" id="cfFile" accept=".xlsx,.csv" style="display:none" onchange="loadCFFile(this)">
+      </div>
+      <div id="cfStatus" class="alert alert-info hidden"><i class="ti ti-check" aria-hidden="true"></i> <span id="cfStatusText"></span></div>
+      <div id="cfPreview"></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title"><i class="ti ti-lock" aria-hidden="true"></i> Manager Approval PIN</div>
+      <div class="form-group"><label>ตั้ง PIN สำหรับ Manager Approve (4 หลัก)</label>
+        <input type="password" id="newPin" placeholder="ตั้ง PIN ใหม่" maxlength="4" style="max-width:180px">
+      </div>
+      <div class="btn-row"><button class="btn btn-primary btn-sm" onclick="savePin()">บันทึก PIN</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-layers" aria-hidden="true"></i> Job Grades</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Grade structure สำหรับ Career Path reference</div>
+      <table class="data-tbl">
+        <tr><th>Grade</th><th>Title</th><th>Level</th></tr>
+        <tr><td>G4</td><td>Associate Engineer</td><td>Junior</td></tr>
+        <tr><td>G5</td><td>Senior Engineer</td><td>Mid</td></tr>
+        <tr><td>G6</td><td>Lead Engineer</td><td>Senior</td></tr>
+        <tr><td>G7</td><td>Engineering Manager</td><td>Manager</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- APPROVE MODAL -->
+<div class="modal-overlay hidden" id="approveModal">
+  <div class="modal-box">
+    <div class="modal-title"><i class="ti ti-circle-check" style="font-size:18px;vertical-align:-3px;color:var(--success)"></i> Manager Approval</div>
+    <div class="modal-sub">ใส่ Manager PIN เพื่อ approve IDP นี้</div>
+    <input type="password" class="pin-input" id="approvePin" placeholder="••••" maxlength="4">
+    <div class="form-group" style="margin-bottom:14px"><label>ชื่อ Manager</label><input type="text" id="approve-mgr-name" placeholder="ชื่อผู้อนุมัติ"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeApproveModal()">ยกเลิก</button>
+      <button class="btn btn-success" onclick="confirmApprove()"><i class="ti ti-check" aria-hidden="true"></i> Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="app-footer">
+  © 2026 HR Digital Products by Pattamapanee Thassakhorn &nbsp;|&nbsp; pattamapanee.tha@gmail.com &nbsp;|&nbsp; Single Company License — ห้าม resale, rebrand, แจกจ่ายต่อ
+</div>
+
+<script>
+// ======= STATE =======
+var lang = 'th';
+var idpStatus = localStorage.getItem('idp_status') || 'submitted';
+var approvedBy = localStorage.getItem('idp_approvedBy') || '';
+var approvedDate = localStorage.getItem('idp_approvedDate') || '';
+var managerPin = localStorage.getItem('idp_mgr_pin') || '1234';
+var competencyFramework = JSON.parse(localStorage.getItem('idp_cf') || 'null');
+
+var goals = JSON.parse(localStorage.getItem('idp_goals') || '[]');
+if (!goals.length) {
+  goals = [
+    {id:1,title:'Python for Data Analysis',type:'Technical',priority:'High',start:'2026-08-01',end:'2026-10-31',kpi:'ผ่าน Module 1-5 + ทำ project จริง',progress:45,status:'In Progress'},
+    {id:2,title:'Leadership for Engineers',type:'Leadership',priority:'Medium',start:'2026-09-01',end:'2026-12-31',kpi:'ผ่านหลักสูตร Internal + Lead 1 project',progress:10,status:'Planned'},
+    {id:3,title:'Power BI Dashboard',type:'Technical',priority:'Low',start:'2026-11-01',end:'2026-12-31',kpi:'สร้าง dashboard จริงสำหรับทีม',progress:0,status:'Planned'}
+  ];
+}
+
+var activities = JSON.parse(localStorage.getItem('idp_activities') || '[]');
+if (!activities.length) {
+  activities = [
+    {id:1,name:'Lead mini data project ในทีม',type:'70',goal:'Python for Data Analysis',due:'2026-10-31',status:'In Progress',evidenceNote:'',evidenceUrl:'',completedDate:''},
+    {id:2,name:'Shadow Data Analyst 2 สัปดาห์',type:'20',goal:'Python for Data Analysis',due:'2026-09-30',status:'Planned',evidenceNote:'',evidenceUrl:'',completedDate:''},
+    {id:3,name:'Coursera Python Course (40 hr)',type:'10',goal:'Python for Data Analysis',due:'2026-10-31',status:'In Progress',evidenceNote:'',evidenceUrl:'',completedDate:''}
+  ];
+}
+
+var reviewLogs = JSON.parse(localStorage.getItem('idp_reviews') || '[]');
+
+var competencies = [
+  {name:'Technical Skills',score:4,target:5},
+  {name:'Data Analytics',score:2,target:5},
+  {name:'Leadership',score:3,target:4},
+  {name:'Communication',score:4,target:4},
+  {name:'Problem Solving',score:5,target:5}
+];
+
+// ======= INIT =======
+function init() {
+  setDate();
+  applyLang();
+  renderStatus();
+  renderCompetencies();
+  renderGoals();
+  renderActivities();
+  renderReviewLogs();
+  renderExportSummary();
+  checkFramework();
+}
+
+function setDate() {
+  var d = new Date();
+  var m = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  document.getElementById('currentDate').textContent = d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+// ======= NAV =======
+var pageTitles = {
+  overview: {th:'ภาพรวม Dashboard', en:'Dashboard Overview'},
+  employee: {th:'ข้อมูลพนักงาน', en:'Employee Profile'},
+  goals:    {th:'เป้าหมายพัฒนา', en:'Development Goals'},
+  activity: {th:'แผนกิจกรรม 70-20-10', en:'Activity Plan'},
+  ai:       {th:'AI Gap Analysis', en:'AI Gap Analysis'},
+  export:   {th:'Export & รายงาน', en:'Export & Reports'}
+};
+
+function switchSec(name, el) {
+  document.querySelectorAll('.page-section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.sb-item').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('section-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[name][lang];
+  if(name === 'activity') populateAIGoalSelect();
+}
+
+// ======= LANG =======
+function toggleLang() {
+  lang = lang==='th'?'en':'th';
+  applyLang();
+  var cur = document.querySelector('.sb-item.active');
+  if(cur){
+    var sections = ['overview','employee','goals','activity','ai','export'];
+    for(var i=0;i<sections.length;i++){
+      if(document.getElementById('section-'+sections[i]).classList.contains('active')){
+        document.getElementById('pageTitle').textContent = pageTitles[sections[i]][lang];
+        break;
+      }
+    }
+  }
+}
+
+function applyLang() {
+  document.querySelectorAll('[data-th]').forEach(function(el){
+    el.textContent = lang==='th' ? el.dataset.th : el.dataset.en;
+  });
+}
+
+// ======= APPROVAL WORKFLOW =======
+function renderStatus() {
+  var s1=document.getElementById('apStep1');
+  var s2=document.getElementById('apStep2');
+  var s3=document.getElementById('apStep3');
+  var l1=document.getElementById('apLine1');
+  var l2=document.getElementById('apLine2');
+  var bar=document.getElementById('approvedBanner');
+  var actions=document.getElementById('apActions');
+  s1.className='ap-step';s2.className='ap-step';s3.className='ap-step';
+  l1.className='ap-line';l2.className='ap-line';
+  bar.classList.add('hidden');
+  if(idpStatus==='draft'){
+    s1.classList.add('current');
+    lockFields(false);
+  } else if(idpStatus==='submitted'){
+    s1.classList.add('done');s2.classList.add('current');l1.classList.add('done');
+    lockFields(false);
+  } else if(idpStatus==='approved'){
+    s1.classList.add('done');s2.classList.add('done');s3.classList.add('approved');
+    l1.classList.add('done');l2.classList.add('done');
+    lockFields(true);
+    bar.classList.remove('hidden');
+    document.getElementById('approvedBannerText').textContent =
+      'IDP นี้ได้รับการอนุมัติโดย ' + approvedBy + ' เมื่อ ' + approvedDate + ' — ฟอร์มถูก lock';
+  }
+}
+
+function setStatus(s) {
+  idpStatus = s;
+  localStorage.setItem('idp_status', s);
+  renderStatus();
+  showToast(s==='draft'?'รีเซ็ตเป็น Draft แล้ว':'Submit เรียบร้อย — รอ Manager approve','success');
+}
+
+function lockFields(lock) {
+  document.querySelectorAll('.lockable').forEach(function(el){
+    el.disabled = lock;
+  });
+}
+
+function openApproveModal(){document.getElementById('approveModal').classList.remove('hidden');}
+function closeApproveModal(){document.getElementById('approveModal').classList.add('hidden');document.getElementById('approvePin').value='';}
+
+function confirmApprove(){
+  var pin = document.getElementById('approvePin').value;
+  var name = document.getElementById('approve-mgr-name').value.trim();
+  if(pin !== managerPin){showToast('PIN ไม่ถูกต้อง','error');return;}
+  if(!name){showToast('กรุณาใส่ชื่อ Manager','error');return;}
+  idpStatus='approved';
+  approvedBy=name;
+  approvedDate=new Date().toLocaleDateString('en-GB');
+  localStorage.setItem('idp_status','approved');
+  localStorage.setItem('idp_approvedBy',approvedBy);
+  localStorage.setItem('idp_approvedDate',approvedDate);
+  closeApproveModal();
+  renderStatus();
+  showToast('✅ Approved by ' + name + ' เรียบร้อย','success');
+}
+
+function requestUnlock(){
+  if(confirm('ต้องการ unlock IDP นี้? สถานะจะกลับเป็น Draft')){
+    idpStatus='draft';
+    localStorage.setItem('idp_status','draft');
+    renderStatus();
+    showToast('Unlocked — IDP กลับเป็น Draft แล้ว','warn');
+  }
+}
+
+// ======= COMPETENCY =======
+function renderCompetencies() {
+  var src = competencyFramework || competencies;
+  var html = '';
+  src.forEach(function(c){
+    var score = c.score !== undefined ? c.score : 3;
+    var target = c.target !== undefined ? c.target : 5;
+    var pct = Math.round(score/5*100);
+    var cls = score>=4?'high':score>=3?'mid':'low';
+    var color = score>=4?'var(--teal)':score>=3?'var(--orange)':'var(--danger)';
+    html += '<div class="comp-row">' +
+      '<div class="comp-header"><span class="comp-name">' + (c.name||c.Competency) + '</span>' +
+      '<span class="comp-score ' + cls + '">' + score + ' / ' + target + '</span></div>' +
+      '<div class="prog-wrap"><div class="prog-bar" style="width:'+pct+'%;background:'+color+'"></div></div>' +
+      '</div>';
+  });
+  document.getElementById('compRows').innerHTML = html;
+}
+
+// ======= GOALS =======
+function addGoal(){
+  var title=document.getElementById('g-title').value.trim();
+  if(!title){showToast('กรุณาใส่ชื่อเป้าหมาย','error');return;}
+  goals.push({
+    id: Date.now(),
+    title: title,
+    type: document.getElementById('g-type').value,
+    priority: document.getElementById('g-pri').value,
+    start: document.getElementById('g-start').value,
+    end: document.getElementById('g-end').value,
+    kpi: document.getElementById('g-kpi').value,
+    progress: 0,
+    status: 'Planned'
+  });
+  localStorage.setItem('idp_goals', JSON.stringify(goals));
+  document.getElementById('g-title').value='';
+  document.getElementById('g-kpi').value='';
+  renderGoals();
+  showToast('เพิ่มเป้าหมายแล้ว','success');
+}
+
+function renderGoals(){
+  var priMap = {High:'badge-high',Medium:'badge-med',Low:'badge-low'};
+  var stMap = {Planned:'badge-plan','In Progress':'badge-prog',Completed:'badge-done'};
+  var html = goals.map(function(g){
+    var pct = g.progress||0;
+    var col = pct>=70?'var(--teal)':pct>=40?'var(--orange)':'var(--danger)';
+    return '<tr><td><strong>'+g.title+'</strong><br><span style="font-size:10px;color:var(--muted)">'+g.kpi+'</span></td>' +
+      '<td><span style="background:#eff6ff;color:#2563EB;border-radius:4px;padding:1px 6px;font-size:10px">'+g.type+'</span></td>' +
+      '<td><span class="badge '+(priMap[g.priority]||'badge-plan')+'">'+g.priority+'</span></td>' +
+      '<td style="font-size:11px">'+g.end+'</td>' +
+      '<td><div class="prog-wrap" style="min-width:70px"><div class="prog-bar" style="width:'+pct+'%;background:'+col+'"></div></div><span style="font-size:10px;color:var(--muted)"> '+pct+'%</span></td>' +
+      '<td><span class="badge '+(stMap[g.status]||'badge-plan')+'">'+g.status+'</span></td>' +
+      '<td><button class="btn btn-outline btn-sm" onclick="updateGoalProgress('+g.id+')">อัพเดต</button></td></tr>';
+  }).join('');
+  document.getElementById('goalBody').innerHTML = html || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">ยังไม่มีเป้าหมาย</td></tr>';
+}
+
+function updateGoalProgress(id){
+  var g = goals.find(function(x){return x.id===id;});
+  if(!g) return;
+  var p = prompt('อัพเดต progress (0-100):', g.progress);
+  if(p===null) return;
+  g.progress = Math.min(100, Math.max(0, parseInt(p)||0));
+  g.status = g.progress>=100?'Completed':g.progress>0?'In Progress':'Planned';
+  localStorage.setItem('idp_goals', JSON.stringify(goals));
+  renderGoals();
+  showToast('อัพเดต progress แล้ว','success');
+}
+
+// ======= ACTIVITIES =======
+function addActivity(){
+  var name=document.getElementById('a-name').value.trim();
+  if(!name){showToast('กรุณาใส่ชื่อกิจกรรม','error');return;}
+  activities.push({
+    id: Date.now(),
+    name: name,
+    type: document.getElementById('a-type').value,
+    goal: document.getElementById('a-goal').value,
+    due: document.getElementById('a-due').value,
+    status: 'Planned',
+    evidenceNote: '',
+    evidenceUrl: '',
+    completedDate: ''
+  });
+  localStorage.setItem('idp_activities', JSON.stringify(activities));
+  document.getElementById('a-name').value='';
+  document.getElementById('a-goal').value='';
+  renderActivities();
+  showToast('เพิ่มกิจกรรมแล้ว','success');
+}
+
+function renderActivities(){
+  var typeLabel = {'70':'70% OJT','20':'20% Coach','10':'10% Training'};
+  var typeColor = {'70':'#eff6ff;color:#1e40af','20':'#f0fdf4;color:#166534','10':'#fff7ed;color:#9a3412'};
+  var html = activities.map(function(a){
+    var done = a.completedDate?true:false;
+    var stBadge = done?'badge-done':a.status==='In Progress'?'badge-prog':'badge-plan';
+    return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden">' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer" onclick="toggleEvidence('+a.id+')">' +
+        '<span style="background:'+typeColor[a.type]+';border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700">'+typeLabel[a.type]+'</span>' +
+        '<span style="font-size:13px;font-weight:600;flex:1">'+a.name+'</span>' +
+        (a.goal?'<span style="font-size:10px;color:var(--muted)">→ '+a.goal+'</span>':'') +
+        '<span style="font-size:10px;color:var(--muted)">'+a.due+'</span>' +
+        '<span class="badge '+stBadge+'">'+( done?'Done':a.status)+'</span>' +
+        '<i class="ti ti-chevron-down" style="font-size:14px;color:var(--muted)"></i>' +
+      '</div>' +
+      '<div class="ev-panel" id="ev-'+a.id+'">' +
+        '<div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px">📎 Evidence (ต้องใส่อย่างน้อย 1 รายการก่อน Mark Complete)</div>' +
+        '<div class="ev-grid">' +
+          '<input class="ev-note" id="evn-'+a.id+'" placeholder="หมายเหตุ / Note เช่น ผ่าน Module 3 แล้ว" value="'+a.evidenceNote+'" oninput="updateEvidence('+a.id+')">' +
+          '<input class="ev-url" id="evu-'+a.id+'" placeholder="URL Certificate / Project Link" value="'+a.evidenceUrl+'" oninput="updateEvidence('+a.id+')">' +
+        '</div>' +
+        (done ?
+          '<div class="alert alert-success" style="margin-top:4px"><i class="ti ti-check"></i> Completed เมื่อ '+a.completedDate+'</div>' :
+          '<button class="btn btn-success btn-sm" onclick="markComplete('+a.id+')" style="margin-top:4px"><i class="ti ti-check" aria-hidden="true"></i> Mark Complete</button>'
+        ) +
+      '</div>' +
+    '</div>';
+  }).join('') || '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">ยังไม่มีกิจกรรม</div>';
+  document.getElementById('activityList').innerHTML = html;
+}
+
+function toggleEvidence(id){
+  var el=document.getElementById('ev-'+id);
+  el.classList.toggle('open');
+}
+
+function updateEvidence(id){
+  var a=activities.find(function(x){return x.id===id;});
+  if(!a)return;
+  a.evidenceNote=document.getElementById('evn-'+id).value;
+  a.evidenceUrl=document.getElementById('evu-'+id).value;
+  localStorage.setItem('idp_activities',JSON.stringify(activities));
+}
+
+function markComplete(id){
+  var a=activities.find(function(x){return x.id===id;});
+  if(!a)return;
+  if(!a.evidenceNote && !a.evidenceUrl){
+    showToast('กรุณาใส่ Evidence (Note หรือ URL) ก่อน Mark Complete','error');
+    return;
+  }
+  a.completedDate=new Date().toLocaleDateString('en-GB');
+  a.status='Completed';
+  localStorage.setItem('idp_activities',JSON.stringify(activities));
+  renderActivities();
+  showToast('Mark Complete แล้ว! 🎉','success');
+}
+
+// ======= REVIEW LOG =======
+function addReviewLog(){
+  var reviewer=document.getElementById('rl-reviewer').value.trim();
+  var notes=document.getElementById('rl-notes').value.trim();
+  if(!reviewer||!notes){showToast('กรุณาใส่ชื่อ Reviewer และ Notes','error');return;}
+  reviewLogs.unshift({
+    date: document.getElementById('rl-date').value,
+    reviewer: reviewer,
+    rating: document.getElementById('rl-rating').value,
+    notes: notes,
+    nextAction: document.getElementById('rl-next').value
+  });
+  localStorage.setItem('idp_reviews',JSON.stringify(reviewLogs));
+  document.getElementById('rl-reviewer').value='';
+  document.getElementById('rl-notes').value='';
+  document.getElementById('rl-next').value='';
+  renderReviewLogs();
+  showToast('บันทึก Review Log แล้ว','success');
+}
+
+function renderReviewLogs(){
+  var ratingLabel={'on-track':'✅ On Track','needs-attention':'⚠️ Needs Attention','at-risk':'🔴 At Risk'};
+  var html=reviewLogs.map(function(r){
+    return '<div class="rl-item '+r.rating+'">' +
+      '<div class="rl-header"><span style="font-size:12px;font-weight:700;color:var(--navy)">'+r.reviewer+'</span>' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="rl-date">'+r.date+'</span>' +
+      '<span style="font-size:11px;font-weight:600">'+ratingLabel[r.rating]+'</span></div></div>' +
+      '<div class="rl-notes">'+r.notes+'</div>' +
+      (r.nextAction?'<div class="rl-next">→ Next: '+r.nextAction+'</div>':'') +
+    '</div>';
+  }).join('');
+  document.getElementById('reviewLogList').innerHTML=html||'<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">ยังไม่มี Review Log</div>';
+}
+
+// ======= ADMIN CONFIG =======
+function openAdminModal(){document.getElementById('adminModal').classList.remove('hidden');}
+function closeAdminModal(){document.getElementById('adminModal').classList.add('hidden');document.getElementById('adminPin').value='';}
+
+function verifyAdmin(){
+  if(document.getElementById('adminPin').value==='1234'||document.getElementById('adminPin').value===managerPin){
+    closeAdminModal();
+    document.getElementById('adminPanel').classList.remove('hidden');
+    if(competencyFramework){
+      var st=document.getElementById('cfStatus');
+      st.classList.remove('hidden');
+      document.getElementById('cfStatusText').textContent='Competency Framework โหลดแล้ว ('+competencyFramework.length+' competencies)';
+    }
+  } else {
+    showToast('PIN ไม่ถูกต้อง','error');
+    document.getElementById('adminPin').value='';
+  }
+}
+
+function closeAdminPanel(){document.getElementById('adminPanel').classList.add('hidden');}
+
+function savePin(){
+  var p=document.getElementById('newPin').value;
+  if(p.length!==4||!/^\d{4}$/.test(p)){showToast('PIN ต้องเป็นตัวเลข 4 หลัก','error');return;}
+  managerPin=p;
+  localStorage.setItem('idp_mgr_pin',p);
+  showToast('บันทึก PIN ใหม่แล้ว','success');
+  document.getElementById('newPin').value='';
+}
+
+function handleCFDrop(e){
+  e.preventDefault();
+  document.querySelector('.upload-zone').classList.remove('drag');
+  if(e.dataTransfer.files[0]) processCF(e.dataTransfer.files[0]);
+}
+
+function loadCFFile(input){if(input.files[0])processCF(input.files[0]);}
+
+function processCF(file){
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var wb=XLSX.read(ev.target.result,{type:'array'});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    if(!rows.length){showToast('ไฟล์ว่างเปล่า','error');return;}
+    competencyFramework=rows.map(function(r){
+      return {name:r.Competency||r.competency||Object.values(r)[0],score:3,target:parseInt(r.Target_Score||r.target_score||5)||5};
+    });
+    localStorage.setItem('idp_cf',JSON.stringify(competencyFramework));
+    var st=document.getElementById('cfStatus');
+    st.classList.remove('hidden');
+    document.getElementById('cfStatusText').textContent='โหลดสำเร็จ — '+competencyFramework.length+' competencies';
+    renderCompetencies();
+    checkFramework();
+    showToast('อัปโหลด Competency Framework แล้ว','success');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function checkFramework(){
+  var hasF=!!competencyFramework;
+  var w1=document.getElementById('noFrameworkWarn');
+  var w2=document.getElementById('aiFrameworkWarn');
+  if(w1) w1.classList.toggle('hidden',hasF);
+  if(w2) w2.classList.toggle('hidden',hasF);
+}
+
+// ======= AI =======
+function runAI(){
+  var target=document.getElementById('ai-target').value.trim();
+  var comps=document.getElementById('ai-comps').value.trim();
+  var timeline=document.getElementById('ai-timeline').value;
+  if(!target||!comps){showToast('กรุณาใส่ข้อมูลให้ครบ','error');return;}
+  var el=document.getElementById('aiResult');
+  el.innerHTML='<div class="ai-box"><div class="ai-lbl"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i> กำลังวิเคราะห์...</div></div>';
+
+  var framework=competencyFramework?'Company Competency Framework:\n'+competencyFramework.map(function(c){return c.name+' (target:'+c.target+')';}).join(', ')+'\n\n':'';
+  var prompt=framework+'Employee current competencies: '+comps+'\nTarget position: '+target+'\nTimeline: '+timeline+'\n\nPlease analyze skill gaps and provide:\n1. Top 3 critical gaps\n2. Recommended learning path with timeline\n3. Success probability\nRespond in Thai language, concise format.';
+
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    var text=d.content&&d.content[0]?d.content[0].text:'ไม่สามารถวิเคราะห์ได้';
+    el.innerHTML='<div class="ai-box"><div class="ai-lbl"><i class="ti ti-robot"></i> AI Analysis Result (claude-sonnet-4-6)</div><div class="ai-text" style="white-space:pre-wrap">'+text+'</div></div>';
+  }).catch(function(){
+    el.innerHTML='<div class="ai-box"><div class="ai-lbl"><i class="ti ti-robot"></i> AI Analysis (Offline Template)</div><div class="ai-text">'+
+      '<strong>ช่องว่างหลัก 3 อันดับ:</strong><br>'+
+      '1. Data Analytics (Gap: 3 ระดับ) — Critical path สู่ Lead Engineer<br>'+
+      '2. Leadership (Gap: 1 ระดับ) — ต้องพัฒนาก่อน promotion<br>'+
+      '3. Strategic Thinking — ควร assess เพิ่มเติม<br><br>'+
+      '<strong>Learning Path ('+timeline+'):</strong><br>'+
+      'เดือน 1-2: Python + SQL foundations → เดือน 3-4: Power BI + lead project → เดือน 5-6: Present insights<br><br>'+
+      '<strong>โอกาสสำเร็จ:</strong> สูง (85%) หากมี mentor support'+
+    '</div></div>';
+  });
+}
+
+// ======= EXPORT =======
+function exportExcel(){
+  var wb=XLSX.utils.book_new();
+  var data=[['© 2026 HR Digital Products by Pattamapanee Thassakhorn | Single Company License'],
+    ['IDP Summary Report — '+new Date().toLocaleDateString('en-GB')],[''],
+    ['Employee','Position','Dept','IDP Status','Goals','Activities','Approved By','Approved Date'],
+    [document.getElementById('f-name').value,document.getElementById('f-pos').value,
+     document.getElementById('f-dept').value,idpStatus,goals.length,activities.length,approvedBy,approvedDate]
+  ];
+  goals.forEach(function(g){
+    data.push(['','Goal: '+g.title,'','',g.priority,g.status,g.progress+'%',g.end]);
+  });
+  var ws=XLSX.utils.aoa_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb,ws,'IDP Summary');
+  XLSX.writeFile(wb,'IDP001_Summary_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('Export Excel สำเร็จ','success');
+}
+
+function exportGapExcel(){
+  var wb=XLSX.utils.book_new();
+  var data=[['© 2026 HR Digital Products by Pattamapanee Thassakhorn'],
+    ['Skill Gap Analysis Report'],[''],
+    ['Competency','Current Score','Target','Gap','Priority']
+  ];
+  competencies.forEach(function(c){
+    var gap=c.target-c.score;
+    data.push([c.name,c.score,c.target,gap,gap>=3?'High':gap>=2?'Medium':'Low']);
+  });
+  var ws=XLSX.utils.aoa_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb,ws,'Skill Gap');
+  XLSX.writeFile(wb,'IDP001_GapReport_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('Export Gap Report สำเร็จ','success');
+}
+
+function renderExportSummary(){
+  var done=activities.filter(function(a){return a.completedDate;}).length;
+  var pct=activities.length?Math.round(done/activities.length*100):0;
+  document.getElementById('exportSummary').innerHTML=
+    '<div style="display:flex;flex-direction:column;gap:4px">'+
+    '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">IDP Status</span><span style="font-weight:700"><span class="badge badge-'+idpStatus+'">'+idpStatus+'</span></span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">เป้าหมายทั้งหมด</span><span style="font-weight:700">'+goals.length+' รายการ</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">กิจกรรมเสร็จแล้ว</span><span style="font-weight:700;color:var(--success)">'+done+' / '+activities.length+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="color:var(--muted)">Overall Progress</span><span style="font-weight:700;color:var(--navy)">'+pct+'%</span></div>'+
+    '<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12px"><span style="color:var(--muted)">Approved by</span><span style="font-weight:700;color:'+(approvedBy?'var(--success)':'var(--muted)')+'">'+( approvedBy||'ยังไม่ได้ Approve')+'</span></div>'+
+    '</div>';
+}
+
+function saveEmployee(){showToast('บันทึกข้อมูลพนักงานแล้ว','success');}
+
+// ======= TOAST =======
+function showToast(msg,type){
+  var w=document.getElementById('toastWrap');
+  var t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.textContent=msg;
+  w.appendChild(t);
+  setTimeout(function(){t.remove();},3200);
+}
+
+// ======= AI GENERATE 70-20-10 =======
+function populateAIGoalSelect() {
+  var sel = document.getElementById('aig-goal');
+  if (!sel) return;
+  sel.innerHTML = goals.length
+    ? goals.map(function(g){ return '<option value="' + g.id + '">' + g.title + '</option>'; }).join('')
+    : '<option value="">— ยังไม่มีเป้าหมาย —</option>';
+}
+
+var FALLBACK_PLANS = {
+  Technical: {
+    '70': [
+      {name:'ฝึกทำ project จริงในงานโดยใช้ทักษะที่เรียน', days:30},
+      {name:'สอนหรือ share knowledge ให้เพื่อนร่วมทีม', days:60},
+      {name:'นำ tool/technique ใหม่ไปใช้ใน task ประจำวัน', days:45}
+    ],
+    '20': [
+      {name:'Mentoring 1:1 กับ Senior/Specialist ทุก 2 สัปดาห์', days:30},
+      {name:'Shadow ผู้เชี่ยวชาญในงาน 5 วัน', days:14}
+    ],
+    '10': [
+      {name:'เรียน Online Course / Certification ที่เกี่ยวข้อง', days:60},
+      {name:'เข้าร่วม Workshop หรือ Seminar', days:90}
+    ]
+  },
+  Leadership: {
+    '70': [
+      {name:'Lead project ขนาดเล็กในทีม (รับผิดชอบ end-to-end)', days:45},
+      {name:'Facilitate meeting หรือ team retrospective', days:30},
+      {name:'รับหน้าที่ Acting หัวหน้าชั่วคราว', days:60}
+    ],
+    '20': [
+      {name:'Executive Coaching หรือ Mentoring จาก Manager', days:30},
+      {name:'360 Feedback และ Action Plan ร่วมกับ HR', days:14}
+    ],
+    '10': [
+      {name:'เรียน Leadership Program (Internal/External)', days:90},
+      {name:'อ่านหนังสือ Leadership 1 เล่ม + สรุปให้ทีม', days:45}
+    ]
+  },
+  Soft: {
+    '70': [
+      {name:'ฝึก Presentation ในที่ประชุมทีมทุกเดือน', days:30},
+      {name:'เป็นตัวแทนทีมนำเสนอต่อ Management', days:60},
+      {name:'รับ feedback หลังการสื่อสารและปรับปรุง', days:30}
+    ],
+    '20': [
+      {name:'Role-play สถานการณ์ยากกับ Manager', days:14},
+      {name:'Buddy learning กับเพื่อนร่วมงานที่เก่งด้านนี้', days:30}
+    ],
+    '10': [
+      {name:'Workshop Communication / EQ / Negotiation', days:60},
+      {name:'Online Course Soft Skills', days:45}
+    ]
+  },
+  Cert: {
+    '70': [
+      {name:'ฝึกทำข้อสอบ Mock Exam ทุกสัปดาห์', days:60},
+      {name:'สมัคร project ที่ใช้ knowledge จาก Certification', days:45}
+    ],
+    '20': [
+      {name:'Study group กับเพื่อนที่สอบผ่านแล้ว', days:30},
+      {name:'ให้ Manager review Learning Progress ทุกเดือน', days:30}
+    ],
+    '10': [
+      {name:'ลงทะเบียน Official Training / Boot Camp', days:90},
+      {name:'ซื้อ Practice Test และทำครบทุก Module', days:60}
+    ]
+  }
+};
+
+function getFallbackPlan(goal, timelineMonths) {
+  var type = goal.type || 'Technical';
+  var tpl = FALLBACK_PLANS[type] || FALLBACK_PLANS['Technical'];
+  var base = new Date();
+  var monthMs = 30 * 24 * 3600 * 1000;
+  function addDays(d) {
+    var dt = new Date(base.getTime() + d * 24 * 3600 * 1000);
+    return dt.toISOString().slice(0, 10);
+  }
+  var acts = [];
+  tpl['70'].forEach(function(a){ acts.push({name:a.name, type:'70', due:addDays(Math.min(a.days, timelineMonths*25))}); });
+  tpl['20'].forEach(function(a){ acts.push({name:a.name, type:'20', due:addDays(Math.min(a.days, timelineMonths*28))}); });
+  tpl['10'].forEach(function(a){ acts.push({name:a.name, type:'10', due:addDays(Math.min(a.days, timelineMonths*30))}); });
+  return acts;
+}
+
+function renderAIResult(acts, goalTitle) {
+  var g70 = acts.filter(function(a){ return a.type==='70'; });
+  var g20 = acts.filter(function(a){ return a.type==='20'; });
+  var g10 = acts.filter(function(a){ return a.type==='10'; });
+  function colItems(list) {
+    return list.map(function(a, i){
+      return '<div class="ai-act-item">' +
+        '<div class="ai-act-cb">' +
+          '<input type="checkbox" checked>' +
+          '<div><div class="ai-act-name">' + a.name + '</div>' +
+          '<div class="ai-act-due">Due: ' + a.due + '</div></div>' +
+        '</div></div>';
+    }).join('');
+  }
+  window._aigPendingActs = acts;
+  window._aigPendingGoal = goalTitle;
+  var html = '<div class="ai-result-cols">' +
+    '<div class="ai-col ai-col-70"><div class="ai-col-hdr ai-col-hdr-70"><span style="font-size:16px;font-weight:800">70%</span> On-the-Job Experience</div>' + colItems(g70) + '</div>' +
+    '<div class="ai-col ai-col-20"><div class="ai-col-hdr ai-col-hdr-20"><span style="font-size:16px;font-weight:800">20%</span> Coaching</div>' + colItems(g20) + '</div>' +
+    '<div class="ai-col ai-col-10"><div class="ai-col-hdr ai-col-hdr-10"><span style="font-size:16px;font-weight:800">10%</span> Training</div>' + colItems(g10) + '</div>' +
+  '</div>' +
+  '<div class="ai-inject-bar">' +
+    '<button class="btn btn-primary" onclick="injectAllActivities(window._aigPendingActs, window._aigPendingGoal)"><i class="ti ti-plus"></i> <span data-th="เพิ่มทั้งหมดใน Activity Plan" data-en="Add All to Plan">เพิ่มทั้งหมดใน Activity Plan</span></button>' +
+    '<span style="font-size:11px;color:#5A7A96">' + acts.length + ' กิจกรรม (' + g70.length + '+' + g20.length + '+' + g10.length + ')</span>' +
+  '</div>';
+  document.getElementById('aigResult').innerHTML = html;
+}
+
+function injectAllActivities(acts, goalTitle) {
+  var added = 0;
+  acts.forEach(function(a) {
+    activities.push({
+      id: Date.now() + added,
+      name: a.name,
+      type: a.type,
+      goal: goalTitle,
+      due: a.due,
+      status: 'Planned',
+      evidenceNote: '',
+      evidenceUrl: '',
+      completedDate: ''
+    });
+    added++;
+  });
+  localStorage.setItem('idp_activities', JSON.stringify(activities));
+  renderActivities();
+  showToast('เพิ่ม ' + added + ' กิจกรรมใน Activity Plan แล้ว 🎉', 'success');
+  document.getElementById('aigResult').innerHTML = '<div class="alert alert-success" style="margin-top:12px"><i class="ti ti-check"></i> เพิ่มกิจกรรมทั้งหมดแล้ว — ดูที่ Activity List ด้านล่าง</div>';
+}
+
+function runAIGenerate() {
+  var goalId = document.getElementById('aig-goal').value;
+  var goal = goals.find(function(g){ return String(g.id) === String(goalId); });
+  if (!goal) { showToast('กรุณาเพิ่มเป้าหมายก่อนใช้ AI Generate', 'error'); return; }
+
+  var timeline = parseInt(document.getElementById('aig-timeline').value) || 6;
+  var context  = document.getElementById('aig-context').value;
+  var level    = document.getElementById('aig-level').value;
+
+  var ctxMap   = {factory:'โรงงานอุตสาหกรรม',office:'สำนักงาน',hybrid:'Hybrid (office+remote)',field:'Field / Remote'};
+  var lvlMap   = {junior:'ระดับ Staff/Junior',senior:'ระดับ Senior/Specialist',lead:'ระดับ Lead/Supervisor',manager:'ระดับ Manager'};
+
+  var btn = document.getElementById('aigBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2 spinning"></i> กำลัง Generate...';
+  document.getElementById('aigResult').innerHTML = '';
+
+  var framework = competencyFramework ? 'Company Competency Framework: ' + competencyFramework.map(function(c){ return c.name + '(target:' + c.target + ')'; }).join(', ') + ' ' : '';
+
+  var promptParts = [
+    framework,
+    'สร้างแผนกิจกรรมพัฒนา 70-20-10 สำหรับ: ',
+    'เป้าหมาย: ' + goal.title + ' (ประเภท: ' + goal.type + ') ',
+    'KPI: ' + (goal.kpi || 'ไม่ระบุ') + ' ',
+    lvlMap[level] + ' ',
+    'บริบทงาน: ' + ctxMap[context] + ' ',
+    'ระยะเวลา: ' + timeline + ' เดือน ',
+    'ตอบเป็น JSON array เท่านั้น ห้ามมีข้อความอื่น รูปแบบ: ',
+    '[{"name":"ชื่อกิจกรรม","type":"70","due":"YYYY-MM-DD"},{"name":"...","type":"20","due":"YYYY-MM-DD"},{"name":"...","type":"10","due":"YYYY-MM-DD"}] ',
+    'สร้าง 70%: 3 กิจกรรม, 20%: 2 กิจกรรม, 10%: 2 กิจกรรม รวม 7 กิจกรรม ',
+    'due date เริ่มจากวันนี้ ' + new Date().toISOString().slice(0,10) + ' กระจายตาม ' + timeline + ' เดือน ',
+    'กิจกรรมต้องเฉพาะเจาะจงกับเป้าหมายและบริบทงาน ไม่ generic'
+  ];
+  var prompt = promptParts.join(' ');
+    fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      messages: [{role: 'user', content: prompt}]
+    })
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-wand"></i> <span>Generate แผนกิจกรรม</span>';
+    var raw = (d.content && d.content[0]) ? d.content[0].text : '';
+    var clean = raw.replace(/```json|```/g, '').trim();
+    var acts;
+    try {
+      acts = JSON.parse(clean);
+      if (!Array.isArray(acts) || !acts.length) throw new Error('empty');
+    } catch(e) {
+      showToast('AI ตอบไม่ถูก format — ใช้ template แทน', 'warn');
+      acts = getFallbackPlan(goal, timeline);
+    }
+    renderAIResult(acts, goal.title);
+  }).catch(function() {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-wand"></i> <span>Generate แผนกิจกรรม</span>';
+    showToast('ไม่สามารถเชื่อมต่อ API — ใช้ Offline Template แทน', 'warn');
+    var acts = getFallbackPlan(goal, timeline);
+    renderAIResult(acts, goal.title);
+  });
+}
+
+// ======= CSS injection for spin =======
+var style=document.createElement('style');
+style.textContent='@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}';
+document.head.appendChild(style);
+
+// ======= HIDDEN CLASS =======
+var s2=document.createElement('style');
+s2.textContent='.hidden{display:none!important;}';
+document.head.appendChild(s2);
+
+init();
+
+// ======= DEMO CONFIG =======
+var DEMO_MAX_GOALS = 2;
+var DEMO_MAX_ACTIVITIES = 3;
+var DEMO_MAX_REVIEWS = 1;
+
+function showDemoModal() {
+  var ov = document.getElementById('demoModal');
+  if (ov) ov.classList.remove('hidden');
+}
+
+var _origAddGoal = addGoal;
+addGoal = function() {
+  if (goals.length >= DEMO_MAX_GOALS) { showDemoModal(); return; }
+  _origAddGoal();
+};
+
+var _origAddActivity = addActivity;
+addActivity = function() {
+  if (activities.length >= DEMO_MAX_ACTIVITIES) { showDemoModal(); return; }
+  _origAddActivity();
+};
+
+var _origAddReview = addReviewLog;
+addReviewLog = function() {
+  if (reviewLogs.length >= DEMO_MAX_REVIEWS) { showDemoModal(); return; }
+  _origAddReview();
+};
+
+setTimeout(showDemoModal, 8000);
+
+</script>
+
+<!-- DEMO UPGRADE MODAL -->
+<div class="modal-overlay hidden" id="demoModal">
+  <div class="modal-box" style="max-width:480px;text-align:center">
+    <div style="font-size:36px;margin-bottom:8px">🎯</div>
+    <div class="modal-title" style="text-align:center">IDP-001 — Demo Version</div>
+    <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:12px;color:#9a3412">
+      🔒 Demo จำกัด: เป้าหมาย 2 รายการ · กิจกรรม 3 รายการ · Review 1 ครั้ง
+    </div>
+    <div style="font-size:13px;color:#334155;margin-bottom:16px;line-height:1.6">
+      Full Version ปลดล็อกทุก feature:<br>
+      ✅ เป้าหมายไม่จำกัด · กิจกรรมไม่จำกัด<br>
+      ✅ AI Generate 70-20-10 ครบ<br>
+      ✅ Manager Approval Workflow<br>
+      ✅ Admin Config + Competency Upload<br>
+      ✅ Review Log + Export Excel/PDF
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 20px">
+        <div style="font-size:11px;color:#2563EB">Web App License</div>
+        <div style="font-size:22px;font-weight:700;color:#1B2B4B">฿990</div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 20px">
+        <div style="font-size:11px;color:#16a34a">⭐ Bundle + 9BOX-001</div>
+        <div style="font-size:22px;font-weight:700;color:#1B2B4B">฿1,590</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:14px">
+      สั่งซื้อ / สอบถาม: <strong style="color:#2563EB">pattamapanee.tha@gmail.com</strong>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-outline" onclick="document.getElementById('demoModal').classList.add('hidden')">ใช้งาน Demo ต่อ</button>
+      <button class="btn btn-primary" onclick="window.open('mailto:pattamapanee.tha@gmail.com?subject=สั่งซื้อ IDP-001&body=สนใจสั่งซื้อ IDP-001 Individual Development Plan ราคา ฿990 ครับ/ค่ะ')">📧 สั่งซื้อ Full Version</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
